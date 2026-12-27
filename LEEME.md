@@ -121,3 +121,7 @@ El tablero, las cajas de país, las fichas de influencia (con número), los marc
 - Menú ☰ → «📚 Documentos PDF» (también desde «Reglamento y FAQ»): desplegable con **Reglamento 2015**, **FAQ v5** y **Hoja de cartas opcionales** (los PDF del proyecto), con páginas fieles al original, zoom, ir a página y **buscador** de palabras/frases con resaltado, ▲▼ entre coincidencias y recuento por documento.
 - Funciona sin conexión (páginas incluidas en el HTML y en la caché del PWA). En la versión carpeta hay además enlace al PDF original.
 - Límites: el proyecto solo contenía esos 3 PDF (no hay playbook ni hojas de ayuda); la hoja de cartas es una imagen sin texto, así que no es buscable.
+
+
+## v23 · Oráculo 2 (auditoría independiente)
+Ver `tools/RULESAUDIT2.md`: 4 fallos reales corregidos (Quagmire/Bear Trap, instantáneas de influencia 6.1.1, jugador en fase tras Grain Sales), 11 mutantes detectados, límites declarados en el propio oráculo.

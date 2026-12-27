@@ -215,6 +215,7 @@ K.k67=function(g,ans,d){
   playExtra(g,'US',d.x);
 };
 function playExtra(g,s,x){
+  H.setupSnap(g,s); /* Oráculo 2: 6.1.1 la influencia amiga cuenta desde que empieza a jugarse la carta robada */
   const opts=TS.playOptions(g,s,x);
   if(!opts.length){H.takeFromHand(g,s,x);H.discardCard(g,x);return;}
   ask(g,s,{k:'play',t:opts,x:[],extra:true},'_extra',{s:s});

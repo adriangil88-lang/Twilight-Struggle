@@ -283,6 +283,7 @@ function modeHasTargets(g,sess,m){
 TS.opsTargets=opsTargets;TS.modeHasTargets=modeHasTargets;
 
 function startOps(g,sess,cont,data){
+  if(sess.side!==g.phasing)setupSnap(g,sess.side); /* Oráculo 2: operaciones de un evento realizadas por el jugador que NO está en fase (CIA Created, Lone Gunman, Grain Sales…): 6.1.1 cuenta la influencia amiga al empezar esas operaciones */
   g.ops=sess;sess.spent=0;sess.touched=[];sess.realigned=[];
   const modes=(sess.modes||['inf','real','coup']).filter(m=>modeHasTargets(g,sess,m));
   if(house(g,'mixOps')&&modes.indexOf('inf')>=0&&modes.indexOf('real')>=0)sess.mix=true; // opcional: influencia y realineamientos con la misma carta
@@ -672,12 +673,12 @@ K._order=function(g,ans,d){
     later(g,'startOps',{sess:d.sess});
     runEvent(g,id,sideEv);
   }else{
-    later(g,'runEv',{id:id,side:sideEv,s:s});
+    later(g,'runEv',{id:id,side:sideEv,s:s,ph:g.phasing});
     startOps(g,d.sess,null,null);
   }
 };
 TASK.startOps=function(g,a){startOps(g,a.sess,null,null);};
-TASK.runEv=function(g,a){g.phasing=a.s;runEvent(g,a.id,a.side);};
+TASK.runEv=function(g,a){g.phasing=a.ph||a.s; /* Oráculo 2: una jugada extra (Grain Sales) no cambia al jugador en fase */ runEvent(g,a.id,a.side);};
 TASK.dispose=function(g,a){
   const id=a.id,s=a.s;
   if(g.keep===id){g.keep=0;return;}
@@ -757,7 +758,7 @@ K._trap=function(g,ans,d){
   log(g,(s==='US'?'EEUU':'URSS')+' descarta '+CARDS[id].name+' ('+(s==='US'?'Quagmire':'Bear Trap')+')',{k:'play',card:id,mode:'trap'});
   const d6=roll(g);
   if(d6<5){g.fl[s==='US'?'quagmire':'beartrap']=false;log(g,'Dado '+d6+': se libra de '+(s==='US'?'Quagmire':'Bear Trap'),{k:'info'});
-    const k=s==='US'?42:44;const i=g.effects.indexOf(k);if(i>=0)g.effects.splice(i,1);}
+    const k=s==='US'?42:44;const i=g.effects.indexOf(k);if(i>=0){g.effects.splice(i,1);g.removed.push(k);}} /* Oráculo 2: Quagmire/Bear Trap llevan asterisco: al librarse salen del juego (no desaparecen sin más) */
   else log(g,'Dado '+d6+': sigue atrapado',{k:'info'});
   g.arDone[s]++;pushTask(g,'afterAction2',{s:s});
 };
@@ -854,7 +855,7 @@ TASK.hlResolve=function(g,a){
   const s=g.hlOrder[a.i];const id=g.hl[s];
   later(g,'hlResolve',{i:a.i+1});
   if(!id)return;
-  g.phasing=s;g.curCard=id;
+  g.phasing=s;g.curCard=id;setupSnap(g,s); /* Oráculo 2: 6.1.1 en los titulares no hay ronda de acción; la influencia amiga cuenta al resolverse el titular, no la de la última ronda del turno anterior */
   takeFromHand(g,s,id);
   if(s==='USSR'&&g.hlCancelUSSR){log(g,'Defectors cancela el titular de la URSS ('+CARDS[id].name+')',{k:'event',card:103});discardCard(g,id);if(g.hl.US!==103)discardCard(g,103);return;}
   const c=CARDS[id];
@@ -1033,7 +1034,7 @@ TS.act=act;
 /* ---------- vistas ---------- */
 TS.regionOf=id=>C[id].reg;
 TS.handSize=handSize;
-TS.helpers={ask:ask,placeStart:placeStart,pickCountry:pickCountry,pickChoice:pickChoice,pickCard:pickCard,addInf:addInf,remInf:remInf,setInf:setInf,
+TS.helpers={setupSnap:setupSnap,ask:ask,placeStart:placeStart,pickCountry:pickCountry,pickChoice:pickChoice,pickCard:pickCard,addInf:addInf,remInf:remInf,setInf:setInf,
  vpGain:vpGain,setDefcon:setDefcon,degrade:degrade,improve:improve,addMil:addMil,draw:draw,drawRaw:drawRaw,discardCard:discardCard,removeCard:removeCard,
  takeFromHand:takeFromHand,startOps:startOps,later:later,pushTask:pushTask,spaceMove:spaceMove,scoreWithShuttle:scoreWithShuttle,scoreSEA:scoreSEA,
  warRoll:warRoll,adjCtl:adjCtl,roll:roll,end:end,log:log,rec:rec,opsOf:opsOf,scoringIn:scoringIn,inHand:inHand,spaceAb:spaceAb,regionStatus:regionStatus,
