@@ -132,3 +132,6 @@ Ver `tools/RULESAUDIT3.md`: 147 escenarios (una o más por cada carta), FAQ v5, 
 
 ## v23c — auditoría 4
 Corrige Grain Sales (ops del EEUU, FAQ #67), el golpe tras CMC (FAQ #40) y un duplicado de Missile Envy. Ver `tools/RULESAUDIT4.md`.
+
+## v23d — auditoría 5
+Grain Sales en titulares: carta robada no jugable se devuelve, puede ser evento rival (4.5.C), Defectors cancela el titular de la URSS y puede ir a la Carrera Espacial (FAQ #67). Oráculo 5 (mazo, determinismo, clon JSON, 54 escenarios). Ver `tools/RULESAUDIT5.md`.

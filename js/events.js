@@ -207,6 +207,9 @@ EV[67]=function(g,s){
   if(!hand.length){log(g,'Grain Sales: la URSS no tiene cartas',{k:'info'});startOps(g,sess(g,'US',{pts:opsAs(g,'US',2)}),null);return;} /* FAQ v5 #67: el evento se resuelve como si lo jugara EEUU, también en la ronda de la URSS */
   const x=randomFrom(g,hand);
   log(g,'Grain Sales: EEUU ve '+CARDS[x].name+' de la mano de la URSS',{k:'reveal',side:'US',cards:[x],private:'US'});
+  /* Oráculo 5 (FAQ #32): si la carta robada no puede jugarse (p. ej. UN Intervention en titulares) hay que devolverla; nunca se pierde */
+  g.hands.US.push(x);const playable=TS.playOptions(g,'US',x).length>0;g.hands.US.pop();
+  if(!playable){log(g,'Grain Sales: '+CARDS[x].name+' no puede jugarse ahora y se devuelve',{k:'info'});startOps(g,sess(g,'US',{pts:opsAs(g,'US',2)}),null);return;}
   pickChoice(g,'US',[{i:0,l:'Jugar '+CARDS[x].name},{i:1,l:'Devolverla y usar Grain Sales para Operaciones'}],'k67',{x:x},'Grain Sales: carta de la URSS = '+CARDS[x].name);
 };
 K.k67=function(g,ans,d){
@@ -310,7 +313,11 @@ EV[101]=function(g){addInf(g,'poland','US',3);};
 EVCAN[101]=g=>!!g.fl.johnPaul;
 EV[102]=function(g){pickCountry(g,g.phasing,{ids:['iran','iraq']},'k102',{s:g.phasing},{label:'Iran-Iraq War: elige el país invadido',always:true});};
 K.k102=function(g,ans,d){H.warRoll(g,d.s,ans.c,{need:4,vp:2,mil:2});};
-EV[103]=function(g){if(g.phasing==='USSR'&&!g.headline)vpGain(g,'US',1,'Defectors');};
+EV[103]=function(g){
+  if(g.phasing==='USSR'&&!g.headline)vpGain(g,'US',1,'Defectors');
+  /* FAQ #67: Defectors robada con Grain Sales en titulares cancela el titular de la URSS si este aún no se ha resuelto */
+  else if(g.headline&&g.phasing==='US'&&g.hlRes&&!g.hlRes.USSR&&!g.hlCancelUSSR){g.hlCancelUSSR=true;log(g,'Defectors (Grain Sales): cancela el titular de la URSS',{k:'event',card:103});}
+};
 
 /* --- opcionales --- */
 EV[105]=function(g){

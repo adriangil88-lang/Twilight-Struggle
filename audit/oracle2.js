@@ -122,7 +122,7 @@ wrap(TS,'doPlay',(orig,g,s,id,m,ctx)=>{
   const snapNow=side=>{OR.roundStart[side]={};for(const x of IDS)if(g.inf[x][si(side)]>0)OR.roundStart[side][x]=g.inf[x][si(side)];};
   if(ctx.extra)snapNow(s);else OR.phasing=s;
   const card=OK[id];
-  if(m==='e'&&id!==6&&!card.sc&&id!==32)chk('2.2.2',card.side===s||card.side==='N',()=>`${s} juega como evento una carta del rival (${TS.CARDS[id].name})`);
+  if(m==='e'&&id!==6&&!card.sc&&id!==32&&!g.headline)chk('2.2.2',card.side===s||card.side==='N',()=>`${s} juega como evento una carta del rival (${TS.CARDS[id].name})`);
   if(m==='e'&&id===6)viol('9.x','la Carta China no puede jugarse como evento');
   if(m==='space'){
     const lvl=g.space[s];const nxt=SPACE[lvl+1];
@@ -339,7 +339,7 @@ function checkPend(g){
       for(const o of p.t){
         chk('5.1',hand.includes(o.c)||(o.c===6&&chinaOk),()=>`opción con carta que no tiene ${s}: ${o.c}`);
         if(must)chk('4.5.D',OK[o.c].sc,()=>`${s} debe jugar puntuación (${sc} en mano, ${left} rondas) pero se ofrece ${TS.CARDS[o.c].name}`);
-        if(o.m==='e'&&!OK[o.c].sc&&o.c!==32&&o.c!==6)chk('2.2.2',OK[o.c].side===s||OK[o.c].side==='N',()=>`evento del rival ofrecido como evento: ${TS.CARDS[o.c].name}`);
+        if(o.m==='e'&&!OK[o.c].sc&&o.c!==32&&o.c!==6&&!g.headline)chk('2.2.2',OK[o.c].side===s||OK[o.c].side==='N',()=>`evento del rival ofrecido como evento: ${TS.CARDS[o.c].name}`);
         if(o.m==='e'&&o.c===6)viol('9.x','China ofrecida como evento');
         if(OK[o.c].sc)chk('2.2.1',o.m==='e',()=>`puntuación ofrecida como ${o.m}`);
         if(o.m==='space'){const nxt=SPACE[g.space[s]+1];chk('6.4.1',nxt&&opsOracle(g,s,o.c)>=nxt.o&&OK[o.c].ops>0,()=>`espacio ofrecido ilegal ${TS.CARDS[o.c].name}`);}

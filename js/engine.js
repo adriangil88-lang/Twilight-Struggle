@@ -546,7 +546,12 @@ function legalModes(g,s,id,only){
     else out.push('e');
   }
   if(g.headline){
-    return out.filter(m=>m==='e'||false);
+    /* Oráculo 5 (reglas 4.5.C + FAQ #67): en titulares un evento robado con Grain Sales se juega SIEMPRE como evento, también el del rival
+       («Players must create a Headline event, regardless of whether the event helps them or their opponent»); no China ni UN Intervention */
+    if(isChina)return [];
+    const hm=id===32?[]:['e'];
+    if(c.ops>0&&!c.scoring&&spaceCan(g,s,id))hm.push('space'); /* FAQ #67: la carta de Grain Sales también puede ir a la Carrera Espacial en titulares si sus ops lo permiten (6.4.1) */
+    return hm;
   }
   if(c.ops>0){
     const ops=opsOf(g,s,id);
@@ -810,7 +815,7 @@ TASK.turnStart=function(g){
 function newTF(){return {containment:false,brezhnev:false,redScare:[false,false],vietnam:false,nsubs:false,lads:null,salt:false,irancontra:false,chernobyl:null,cmc:null,cmcBy:null,u2:false,noChina:[false,false],northSea:false};}
 TS.newTF=newTF;
 TASK.headline=function(g){
-  g.phase='headline';g.headline=true;g.hl={US:null,USSR:null};
+  g.phase='headline';g.headline=true;g.hl={US:null,USSR:null};g.hlRes={};
   // orden de elección
   let first='USSR';
   const usAb=spaceAb(g,'US','headline'),suAb=spaceAb(g,'USSR','headline');
@@ -856,9 +861,9 @@ TASK.hlResolve=function(g,a){
   const s=g.hlOrder[a.i];const id=g.hl[s];
   later(g,'hlResolve',{i:a.i+1});
   if(!id)return;
-  g.phasing=s;g.curCard=id;setupSnap(g,s); /* Oráculo 2: 6.1.1 en los titulares no hay ronda de acción; la influencia amiga cuenta al resolverse el titular, no la de la última ronda del turno anterior */
+  g.hlRes=g.hlRes||{};g.hlRes[s]=true;g.phasing=s;g.curCard=id;setupSnap(g,s); /* Oráculo 2: 6.1.1 en los titulares no hay ronda de acción; la influencia amiga cuenta al resolverse el titular, no la de la última ronda del turno anterior */
   takeFromHand(g,s,id);
-  if(s==='USSR'&&g.hlCancelUSSR){log(g,'Defectors cancela el titular de la URSS ('+CARDS[id].name+')',{k:'event',card:103});discardCard(g,id);if(g.hl.US!==103)discardCard(g,103);return;}
+  if(s==='USSR'&&g.hlCancelUSSR){log(g,'Defectors cancela el titular de la URSS ('+CARDS[id].name+')',{k:'event',card:103});discardCard(g,id);return;}
   const c=CARDS[id];
   if(id===103&&s==='US'){discardCard(g,103);log(g,'Defectors (cancela el titular de la URSS)',{k:'event',card:103});return;}
   if(id===103&&s==='USSR'){log(g,'Defectors como titular: sin efecto',{k:'event',card:103});discardCard(g,id);return;}
