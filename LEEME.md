@@ -135,3 +135,6 @@ Corrige Grain Sales (ops del EEUU, FAQ #67), el golpe tras CMC (FAQ #40) y un du
 
 ## v23d — auditoría 5
 Grain Sales en titulares: carta robada no jugable se devuelve, puede ser evento rival (4.5.C), Defectors cancela el titular de la URSS y puede ir a la Carrera Espacial (FAQ #67). Oráculo 5 (mazo, determinismo, clon JSON, 54 escenarios). Ver `tools/RULESAUDIT5.md`.
+
+## v23e — auditoría 6
+La puntuación final suma las seis regiones sin tope intermedio de 20 PV (regla 10.3.2). Oráculo 6: repuntuación independiente en miles de tableros y 28 escenarios (Formosan, ABM, Ask Not, Wargames, Chernobyl, Reformer). Ver `tools/RULESAUDIT6.md`.

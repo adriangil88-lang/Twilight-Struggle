@@ -30,7 +30,7 @@ for(let i=0;i<N;i++){const seed=SEED*1000+i;const opt=i%2===0;const opts={option
       // A3: el mazo solo pierde cartas por el final, salvo barajado o cambio de era
       if(!reshuffled&&!eraAdd&&B.turn===A.turn){
         const okPrefix=B.deck.length<=A.deck.length&&B.deck.every((c,j)=>A.deck[j]===c);
-        if(!okPrefix)viol('MAZO-ORDEN','el mazo cambió de orden/contenido sin barajar',ctx()+' t'+B.turn);
+        if(!okPrefix){viol('MAZO-ORDEN','el mazo cambió de orden/contenido sin barajar',ctx()+' t'+B.turn);if(process.env.DBG5){console.log('ANTES',A.deck.length,'DESPUÉS',B.deck.length,'logs nuevos:',newLogs.map(x=>x.t).join(' | '),'\nA',A.deck.slice(-8),'B',B.deck.slice(-8));}}
         // las cartas robadas del final deben estar en otra zona
         const z=zones(B);for(const c of A.deck.slice(B.deck.length))if((z[c]||[]).includes('deck'))viol('MAZO-ROBO','carta robada sigue en el mazo '+c,ctx());
       }

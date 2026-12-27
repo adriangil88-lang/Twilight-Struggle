@@ -724,7 +724,7 @@ function checkVP(g){
 function end(g,w,why){if(g.over)return;g.over=true;g.winner=w;g.reason=why;g.pend=null;g.tasks=[];log(g,'FIN: '+(w||'Empate')+' — '+why,{k:'end'});}
 function vpGain(g,s,n,why){
   if(!n)return;g.vp+=(s==='US'?n:-n);
-  g.vp=Math.max(-20,Math.min(20,g.vp));
+  if(!g.noClamp)g.vp=Math.max(-20,Math.min(20,g.vp)); /* regla 10.3.2: en la puntuación final se calculan TODAS las regiones antes de decidir, sin tope intermedio */
   rec(g,{k:'vp',side:s,n:n,why:why||''});
   log(g,(s==='US'?'EEUU':'URSS')+(n>0?' gana ':' pierde ')+Math.abs(n)+' PV'+(why?' ('+why+')':''),{k:'vp'});checkVP(g);
 }
@@ -751,7 +751,7 @@ function draw(g,s,n){
     g.hands[s].push(g.deck.pop());got++;
   }return got;
 }
-function drawRaw(g,n){const out=[];while(n-->0){if(g.deck.length===0){if(g.discard.length===0)break;g.deck=shuffle(g,g.discard.splice(0));}out.push(g.deck.pop());}return out;}
+function drawRaw(g,n){const out=[];while(n-->0){if(g.deck.length===0){if(g.discard.length===0)break;g.deck=shuffle(g,g.discard.splice(0));log(g,'Se baraja el descarte para formar el mazo',{k:'shuf'});}out.push(g.deck.pop());}return out;}
 function discardCard(g,id){if(id===6)return;g.discard.push(id);}
 function removeCard(g,id){g.removed.push(id);}
 function handSize(g){return g.turn<=3?8:9;}
@@ -1547,17 +1547,17 @@ K._discAb=function(g,ans,d){
   pushTask(g,'turnStart');
 };
 function finalScoring(g){
-  g.deferWin=true;
+  g.deferWin=true;g.noClamp=true;
   g.phasing='US';
   let ended=false;
   for(const r of ['EU','AS','ME','CA','SA','AF']){
     const st=scoreRegion(g,r,{});
-    if(r==='EU'&&st.euWin){ended=true;g.deferWin=false;end(g,st.euWin,'Control de Europa');return;}
+    if(r==='EU'&&st.euWin){ended=true;g.deferWin=false;g.noClamp=false;g.vp=Math.max(-20,Math.min(20,g.vp));end(g,st.euWin,'Control de Europa');return;}
   }
   if(g.china.holder==='US')vpGain(g,'US',1,'The China Card');else if(g.china.holder==='USSR')vpGain(g,'USSR',1,'The China Card');
-  g.deferWin=false;g.vp=Math.max(-20,Math.min(20,g.vp));
-  if(g.opts.scenario==='late'){if(g.vp>=20)end(g,'US','Escenario Late War: EEUU alcanza 20 PV');else end(g,'USSR','Escenario Late War: EEUU no alcanza 20 PV');return;}
-  if(g.vp>0)end(g,'US','Más PV tras la puntuación final');else if(g.vp<0)end(g,'USSR','Más PV tras la puntuación final');else end(g,null,'Empate');
+  g.deferWin=false;g.noClamp=false;const tot=g.vp;g.vp=Math.max(-20,Math.min(20,g.vp));
+  if(g.opts.scenario==='late'){if(tot>=20)end(g,'US','Escenario Late War: EEUU alcanza 20 PV');else end(g,'USSR','Escenario Late War: EEUU no alcanza 20 PV');return;}
+  if(tot>0)end(g,'US','Más PV tras la puntuación final');else if(tot<0)end(g,'USSR','Más PV tras la puntuación final');else end(g,null,'Empate');
 }
 TS.finalScoring=finalScoring;
 
