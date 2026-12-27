@@ -125,3 +125,7 @@ El tablero, las cajas de país, las fichas de influencia (con número), los marc
 
 ## v23 · Oráculo 2 (auditoría independiente)
 Ver `tools/RULESAUDIT2.md`: 4 fallos reales corregidos (Quagmire/Bear Trap, instantáneas de influencia 6.1.1, jugador en fase tras Grain Sales), 11 mutantes detectados, límites declarados en el propio oráculo.
+
+
+## v23b · Oráculo 3 (eventos)
+Ver `tools/RULESAUDIT3.md`: 147 escenarios (una o más por cada carta), FAQ v5, 12 mutantes detectados, ops con modificadores ahora exactas en el oráculo 2.

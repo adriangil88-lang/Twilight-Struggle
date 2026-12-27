@@ -14,6 +14,9 @@ const M=[
 ['Grain Sales cambia el jugador en fase','engine.js',"g.phasing=a.ph||a.s;","g.phasing=a.s;",'160 21 rand'],
 ['snapshot de titulares obsoleto','engine.js',"g.phasing=s;g.curCard=id;setupSnap(g,s);","g.phasing=s;g.curCard=id;"],
 ['Quagmire: la carta desaparece','engine.js',"g.effects.splice(i,1);g.removed.push(k);","g.effects.splice(i,1);"],
+['Chernobyl no bloquea influencia','engine.js',"if(s==='USSR'&&g.tf.chernobyl&&c.reg===g.tf.chernobyl)return false;","/*mut*/",'300 61 rand'],
+['OTAN no protege de realineamientos','engine.js',"if(s==='USSR'&&protectedByUS(g,id))return false;\n  return true;\n}\nfunction infOK","return true;\n}\nfunction infOK",'300 62 rand'],
+['Reformer permite golpes en Europa','engine.js',"if(s==='USSR'&&g.fl.reformer&&c.reg==='EU')return false;","/*mut*/",'300 63 rand'],
 ];
 let miss=0;
 for(const [name,file,from,to,args] of M){

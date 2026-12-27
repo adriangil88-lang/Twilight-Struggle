@@ -149,7 +149,7 @@ wrap(TS.K,'_opsact',(orig,g,ans,d)=>{
   const sess=g.ops,p=d._p;
   if(!sess||ans.done||ans.sw)return orig.call(TS.K,g,ans,d);
   const s=sess.side,mode=sess.mode,id=ans.c,pre=clone({inf:g.inf,defcon:g.defcon,vp:g.vp,mil:g.mil,tf:g.tf,fl:g.fl,rng:g.rng,sess:{pts:sess.pts,bonus:sess.bonus,spent:sess.spent,free:sess.free,noMil:sess.noMil,regions:sess.regions,ids:sess.ids,mix:sess.mix}});
-  const plain=!g.tf.chernobyl&&!g.fl.reformer&&!g.fl.nato&&!g.fl.usjapan&&!g.tf.cmc&&!sess.regions&&!sess.ids&&!sess.mix&&!(g.opts.house&&g.opts.house.length)&&!sess.lockRegion&&!g.ccw;
+  const plain=!sess.mix&&!(g.opts.house&&g.opts.house.length)&&!sess.lockRegion&&!g.ccw; /* v23: Chernobyl, Reformer, OTAN, EEUU/Japón, regiones/ids de evento ya se recomputan aquí → igualdad exacta */
   const inBonus=x=>sess.bonus&&!sess.bonus.broken&&(sess.bonus.R==='AS'?OC[x].reg==='AS':(OC[x].reg==='AS'&&OC[x].sea));
   const avail=x=>sess.pts+(inBonus(x)?sess.bonus.pts:0);
   // conjunto legal recomputado
@@ -157,9 +157,12 @@ wrap(TS.K,'_opsact',(orig,g,ans,d)=>{
   const rs=OR.roundStart[s];
   const T=[];
   for(const x of IDS){const c=OC[x];
-    if(mode==='inf'){const acc=(s==='US'?c.ua:c.sa)||rs[x]>0||c.adj.some(a=>rs[a]>0);const cost=ctl(g.inf,x)===opp(s)?2:1;if(acc&&avail(x)>=cost)T.push(x);}
-    else if(mode==='real'){if(g.inf[x][si(opp(s))]>=1&&avail(x)>=1&&!(blocked(g,x)&&!sess.free))T.push(x);}
-    else if(mode==='coup'){if(g.inf[x][si(opp(s))]>=1&&!(blocked(g,x)&&!sess.free))T.push(x);}
+    const regOk=!sess.regions||sess.regions.includes(c.reg);
+    const prot=s==='USSR'&&((x==='japan'&&g.fl.usjapan)||(c.reg==='EU'&&g.fl.nato&&ctl(g.inf,x)==='US'&&!(x==='france'&&g.fl.degaulle)&&!(x==='wgermany'&&g.fl.willy)));
+    if(!regOk)continue;
+    if(mode==='inf'){if(s==='USSR'&&g.tf.chernobyl&&c.reg===g.tf.chernobyl)continue;const acc=(s==='US'?c.ua:c.sa)||rs[x]>0||c.adj.some(a=>rs[a]>0);const cost=ctl(g.inf,x)===opp(s)?2:1;if(acc&&avail(x)>=cost)T.push(x);}
+    else if(mode==='real'){if(g.inf[x][si(opp(s))]>=1&&avail(x)>=1&&!(blocked(g,x)&&!sess.free)&&!prot)T.push(x);}
+    else if(mode==='coup'){if(g.inf[x][si(opp(s))]>=1&&!(blocked(g,x)&&!sess.free)&&!prot&&!(s==='USSR'&&g.fl.reformer&&c.reg==='EU')&&!(sess.ids&&!sess.ids.includes(x)))T.push(x);}
   }
   const E=p.t.filter(x=>x!=='ccw');
   if(process.env.DBG&&plain&&JSON.stringify(E.slice().sort())!==JSON.stringify(T.slice().sort()))console.log('SIDE',s,'phasing',g.phasing,'OR.ph',OR.phasing,'turnSide',g.turnSide,g.log.slice(-10).map(x=>x.t).join('\n'),'\nsnapEng',JSON.stringify(g.snap[si(s)]),'\nrsOr',JSON.stringify(rs),'\ncard',g.curCard,'sess',JSON.stringify({pts:sess.pts,bonus:sess.bonus,spent:sess.spent}));
@@ -403,10 +406,10 @@ console.log('Comprobaciones por regla:',JSON.stringify(NCHK));
 if(!ids.length)console.log('SIN VIOLACIONES');
 /* LÍMITES DECLARADOS DENTRO DEL ORÁCULO (lo que este oráculo NO verifica de forma independiente) */
 const LIMITES=[
- 'L1 Efectos de las ~110 cartas: solo se verifican su disposición (descarte/retirada/efecto/mano), legalidad, ops y era; el EFECTO numérico de cada evento lo cubren test_audit*.js y test_cardfuzz.js, no este oráculo.',
- 'L2 Operaciones con modificadores de evento (Chernobyl, Reformer, NATO, US/Japan, CMC, regiones/ids restringidos, mix de ops, casas) → solo comprobación de subconjunto, no igualdad exacta.',
+ 'L1 Efectos de eventos: este oráculo solo verifica su disposición (descarte/retirada/efecto/mano), legalidad, ops y era; el efecto de cada carta lo cubre audit/oracle3.js (escenarios, ver sus propios límites M1–M5).',
+ 'L2 Operaciones: igualdad exacta también con Chernobyl, Reformer, OTAN, EEUU/Japón y restricciones de región/país de eventos (v23); solo en subconjunto: mix de ops opcional, reglas de la casa, bloqueo de región (Junta) y Chinese Civil War.',
  'L3 Jugadas extra (Grain Sales) y respuestas a eventos con selección libre: solo validación ligera de la lista de opciones.',
- 'L4 Dados: se recomputan desde el flujo de RNG del propio motor (mulberry32); no se verifica la uniformidad ni que el motor no consuma tiradas de más.',
+ 'L4 Dados: se recomputan desde el flujo de RNG del motor (mulberry32) y su uniformidad y la del barajado se comprueban en oracle3 (χ²); no se verifica que el motor no consuma tiradas de más en cada ruta.',
  'L5 La IA (autoaprendizaje) no se audita en calidad de juego, solo en legalidad de lo que elige.',
  'L6 Cartas opcionales 104,107,109,110 no existen en el .vmod (solo 105/106/108): no verificables.',
  'L7 Interfaz, red WebRTC y visor de PDFs no están cubiertos por el oráculo.',
