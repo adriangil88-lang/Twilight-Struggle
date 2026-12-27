@@ -129,3 +129,6 @@ Ver `tools/RULESAUDIT2.md`: 4 fallos reales corregidos (Quagmire/Bear Trap, inst
 
 ## v23b · Oráculo 3 (eventos)
 Ver `tools/RULESAUDIT3.md`: 147 escenarios (una o más por cada carta), FAQ v5, 12 mutantes detectados, ops con modificadores ahora exactas en el oráculo 2.
+
+## v23c — auditoría 4
+Corrige Grain Sales (ops del EEUU, FAQ #67), el golpe tras CMC (FAQ #40) y un duplicado de Missile Envy. Ver `tools/RULESAUDIT4.md`.

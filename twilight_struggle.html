@@ -901,7 +901,7 @@ function opsTargets(g,sess){
 }
 function modeHasTargets(g,sess,m){
   const t=Object.assign({},sess,{mode:m});
-  if(m==='coup'&&g.tf.cmc===sess.side)return false; // perdería la partida
+  /* FAQ v5 #40: con la Crisis de los Misiles en contra el golpe SÍ se puede iniciar (y pierdes al instante); no se oculta la opción */
   if(m==='coup'&&sess.side==='US'&&false)return false;
   return opsTargets(g,t).length>0;
 }
@@ -1307,6 +1307,7 @@ TASK.runEv=function(g,a){g.phasing=a.ph||a.s; /* Oráculo 2: una jugada extra (G
 TASK.dispose=function(g,a){
   const id=a.id,s=a.s;
   if(g.keep===id){g.keep=0;return;}
+  if(id===49&&(g.hands.US.indexOf(49)>=0||g.hands.USSR.indexOf(49)>=0))return; /* Oráculo 2: Missile Envy ya está en una mano (robada y vuelta a jugar vía Grain Sales): no se duplica en el descarte */
   if(a.how==='ev'){disposeCard(g,id,s,'ev');if(CARDS[id].rm&&!CARDS[id].perm){}}
   else if(a.how==='nev'){discardCard(g,id);}
   else disposeCard(g,id,s,'ops');
@@ -1872,13 +1873,13 @@ EV[65]=function(g){vpGain(g,'US',1,'Camp David');addInf(g,'israel','US',1);addIn
 EV[66]=function(g){placeStart(g,'US',{side:'US',mode:'add',n:3,distinct:true,filter:{hasNone:true},label:'Puppet Governments: 1 de influencia EEUU en 3 países sin influencia de nadie'},null);};
 EV[67]=function(g,s){
   const o='USSR',hand=g.hands[o];
-  if(!hand.length){log(g,'Grain Sales: la URSS no tiene cartas',{k:'info'});if(g.phasing==='US')startOps(g,sess(g,'US',{pts:opsAs(g,'US',2)}),null);return;}
+  if(!hand.length){log(g,'Grain Sales: la URSS no tiene cartas',{k:'info'});startOps(g,sess(g,'US',{pts:opsAs(g,'US',2)}),null);return;} /* FAQ v5 #67: el evento se resuelve como si lo jugara EEUU, también en la ronda de la URSS */
   const x=randomFrom(g,hand);
   log(g,'Grain Sales: EEUU ve '+CARDS[x].name+' de la mano de la URSS',{k:'reveal',side:'US',cards:[x],private:'US'});
   pickChoice(g,'US',[{i:0,l:'Jugar '+CARDS[x].name},{i:1,l:'Devolverla y usar Grain Sales para Operaciones'}],'k67',{x:x},'Grain Sales: carta de la URSS = '+CARDS[x].name);
 };
 K.k67=function(g,ans,d){
-  if(ans.i===1){if(g.phasing==='US')startOps(g,sess(g,'US',{pts:opsAs(g,'US',2)}),null);return;}
+  if(ans.i===1){startOps(g,sess(g,'US',{pts:opsAs(g,'US',2)}),null);return;}
   H.takeFromHand(g,'USSR',d.x);g.hands.US.push(d.x);
   playExtra(g,'US',d.x);
 };
@@ -2393,9 +2394,11 @@ function polPick(g,X,items,level,tr,sample){
 }
 
 /* ---------- política micro (decisiones dentro de una acción) ---------- */
+/* La IA no elige un golpe suicida (Crisis de los Misiles) salvo que no tenga otra opción; el motor sí lo permite al humano (FAQ v5 #40). */
+function LG(g){const L=TS.legal(g),p=g.pend;if(p&&p.k==='opsmode'&&g.tf.cmc===p.p){const f=L.filter(a=>a.m!=='coup');if(f.length)return f;}return L;}
 function microChoose(g,level,noise,tr,sample){
   const p=g.pend,X=p.p;
-  const L0=TS.legal(g);
+  const L0=LG(g);
   if(L0.length===1)return L0[0];
   const rr=noise||0;
   if(rr>0&&g.defcon>3&&rnd()<rr)return L0[Math.floor(rnd()*L0.length)];
@@ -2470,7 +2473,7 @@ function finishSim(c,level,noise){
 }
 
 /* ---------- decisiones de nivel superior ---------- */
-function optionList(g,X){return TS.legal(g);}
+function optionList(g,X){return LG(g);}
 function evalOption(g,X,ans,level,noise){
   const c=cloneLite(g);
   TS.act(c,ans,true);
@@ -2507,7 +2510,7 @@ AI.LEVELS=LEVELS;
 
 function chooseTop(g,level){
   const p=g.pend,X=p.p,cfg=LEVELS[level]||LEVELS.medium;
-  let L0=TS.legal(g);
+  let L0=LG(g);
   if(L0.length===1)return L0[0];
   if(cfg.rand&&g.defcon>3&&rnd()<cfg.rand){
     // jugada aleatoria pero sensata: evita golpes en DEFCON 2 etc. (la validez la garantiza el motor)
@@ -2554,7 +2557,7 @@ function chooseTop(g,level){
   return softmaxPick(items,vals,cfg.T);
 }
 function chooseOpp(d,X){ // mejor respuesta voraz del rival en el estado d (determinizado)
-  const O=d.pend.p;const L0=TS.legal(d);
+  const O=d.pend.p;const L0=LG(d);
   let items=L0;
   if(items.length>8){
     items=topK(L0,8,a=>{const c=CARDS[a.c];if(!c)return 0;let s=0.3+0.05*c.ops;if(a.m==='e')s+=c.side===O?0.3:0;if(c.scoring)s+=0.2;return s+rnd()*0.05;});

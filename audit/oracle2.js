@@ -89,7 +89,7 @@ function invariants(g,where){
   // los cartas eliminadas nunca vuelven
   for(const c of g.removed)OR.removedSeen.add(c);
   const seen={};for(const [c,w] of allCards(g)){(seen[c]=seen[c]||[]).push(w);}
-  for(const c of Object.keys(seen))chk('INV-CARD',seen[c].length===1,()=>`${where}: carta ${c} ${TS.CARDS[c].name} duplicada en ${seen[c]}`);
+  for(const c of Object.keys(seen))chk('INV-CARD',seen[c].length===1,()=>`${where}: carta ${c} ${TS.CARDS[c].name} duplicada en ${seen[c]}`); if(process.env.DBG2&&Object.keys(seen).some(c=>seen[c].length>1)&&!global.__dd){global.__dd=1;console.log('DUP',where,JSON.stringify(g.hands),'disc tail',g.discard.slice(-3),'envy',g.envy,'pend',JSON.stringify(g.pend).slice(0,160),'\n'+g.log.slice(-12).map(x=>x.t).join('\n'));}
   for(const c of OR.removedSeen)chk('INV-CARD',(seen[c]||[]).length===1&&seen[c][0]==='rem'||g.removed.includes(c),()=>`${where}: carta eliminada ${c} reapareció en ${seen[c]}`);
   chk('INV-CARD',!allCards(g).some(([c])=>c===6),()=>`${where}: China en mazo/mano/descarte`);
   // 5.4/5.? las cartas de puntuación no se retienen en el descarte inexistente: nada que comprobar aquí
@@ -186,9 +186,9 @@ wrap(TS.K,'_opsact',(orig,g,ans,d)=>{
     for(const x of IDS)if(x!==id&&x!=='ccw')chk('6.1.1',dInf(x)[0]===0&&dInf(x)[1]===0,()=>`inf: cambio inesperado en ${x}`);
   }else if(mode==='real'){
     chk('6.2.2',used===2,()=>`realineamiento: dados consumidos ${used}`);
-    if(plain&&used===2&&!pre.tf.irancontra){
+    if(plain&&used===2){
       const o=opp(s);let adjc=side=>{let n=0;for(const a of OC[id].adj)if(ctl(pre.inf,a)===side)n++;if(side==='US'&&OC[id].ua)n++;if(side==='USSR'&&OC[id].sa)n++;return n;};
-      const mods={};for(const side of ['US','USSR'])mods[side]=adjc(side)+(pre.inf[id][si(side)]>pre.inf[id][si(opp(side))]?1:0);
+      const mods={};for(const side of ['US','USSR'])mods[side]=adjc(side)+(pre.inf[id][si(side)]>pre.inf[id][si(opp(side))]?1:0)-(side==='US'&&pre.tf.irancontra?1:0); /* Iran-Contra: toda tirada de EEUU −1 */
       const tries=[[dice[0],dice[1]],[dice[1],dice[0]]];
       const okTry=tries.some(([a,b])=>{const ra=a+mods[s],rb=b+mods[o];const exp=[0,0];if(ra>rb)exp[si(o)]=-(Math.min(ra-rb,pre.inf[id][si(o)]));else if(rb>ra)exp[si(s)]=-(Math.min(rb-ra,pre.inf[id][si(s)]));const got=dInf(id);return got[0]===exp[0]&&got[1]===exp[1];});
       chk('6.2.2',okTry,()=>`realineamiento ${id} (${s}): dados ${dice}, mods US ${mods.US}/USSR ${mods.USSR}, Δ motor ${dInf(id)} no coincide con ninguna asignación`);
@@ -198,8 +198,10 @@ wrap(TS.K,'_opsact',(orig,g,ans,d)=>{
     chk('6.2',g.defcon===pre.defcon,'realineamiento no cambia DEFCON');
   }else if(mode==='coup'){
     const pts=ptsBefore,st=OC[id].st,bg=OC[id].bg;
-    if(plain&&!pre.tf.lads&&!pre.tf.salt&&used>=1){
-      const dd=dice[0],tot=dd+pts,need=2*st;
+    if(pre.tf.cmc===s){chk('CMC',g.over&&g.winner===opp(s),()=>`golpe de ${s} en ${id} con la Crisis de los Misiles en contra: debía perder al instante (FAQ #40)`);return ret;}
+    if(plain&&used>=1){
+      const cm=(pre.tf.lads&&(OC[id].reg==='CA'||OC[id].reg==='SA')?(pre.tf.lads===s?1:-1):0)-(pre.tf.salt?1:0); /* LADS (FAQ: solo CA/SA) y SALT (−1 a todos) */
+      const dd=dice[0],tot=dd+pts+cm,need=2*st;
       let expInf=[0,0];
       if(tot>need){const diff=tot-need,o=opp(s);const rem=Math.min(diff,pre.inf[id][si(o)]);expInf[si(o)]=-rem;expInf[si(s)]=diff-rem;}
       const got=dInf(id);

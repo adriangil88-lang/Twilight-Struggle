@@ -204,13 +204,13 @@ EV[65]=function(g){vpGain(g,'US',1,'Camp David');addInf(g,'israel','US',1);addIn
 EV[66]=function(g){placeStart(g,'US',{side:'US',mode:'add',n:3,distinct:true,filter:{hasNone:true},label:'Puppet Governments: 1 de influencia EEUU en 3 países sin influencia de nadie'},null);};
 EV[67]=function(g,s){
   const o='USSR',hand=g.hands[o];
-  if(!hand.length){log(g,'Grain Sales: la URSS no tiene cartas',{k:'info'});if(g.phasing==='US')startOps(g,sess(g,'US',{pts:opsAs(g,'US',2)}),null);return;}
+  if(!hand.length){log(g,'Grain Sales: la URSS no tiene cartas',{k:'info'});startOps(g,sess(g,'US',{pts:opsAs(g,'US',2)}),null);return;} /* FAQ v5 #67: el evento se resuelve como si lo jugara EEUU, también en la ronda de la URSS */
   const x=randomFrom(g,hand);
   log(g,'Grain Sales: EEUU ve '+CARDS[x].name+' de la mano de la URSS',{k:'reveal',side:'US',cards:[x],private:'US'});
   pickChoice(g,'US',[{i:0,l:'Jugar '+CARDS[x].name},{i:1,l:'Devolverla y usar Grain Sales para Operaciones'}],'k67',{x:x},'Grain Sales: carta de la URSS = '+CARDS[x].name);
 };
 K.k67=function(g,ans,d){
-  if(ans.i===1){if(g.phasing==='US')startOps(g,sess(g,'US',{pts:opsAs(g,'US',2)}),null);return;}
+  if(ans.i===1){startOps(g,sess(g,'US',{pts:opsAs(g,'US',2)}),null);return;}
   H.takeFromHand(g,'USSR',d.x);g.hands.US.push(d.x);
   playExtra(g,'US',d.x);
 };

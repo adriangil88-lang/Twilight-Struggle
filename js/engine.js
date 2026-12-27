@@ -276,7 +276,7 @@ function opsTargets(g,sess){
 }
 function modeHasTargets(g,sess,m){
   const t=Object.assign({},sess,{mode:m});
-  if(m==='coup'&&g.tf.cmc===sess.side)return false; // perdería la partida
+  /* FAQ v5 #40: con la Crisis de los Misiles en contra el golpe SÍ se puede iniciar (y pierdes al instante); no se oculta la opción */
   if(m==='coup'&&sess.side==='US'&&false)return false;
   return opsTargets(g,t).length>0;
 }
@@ -682,6 +682,7 @@ TASK.runEv=function(g,a){g.phasing=a.ph||a.s; /* Oráculo 2: una jugada extra (G
 TASK.dispose=function(g,a){
   const id=a.id,s=a.s;
   if(g.keep===id){g.keep=0;return;}
+  if(id===49&&(g.hands.US.indexOf(49)>=0||g.hands.USSR.indexOf(49)>=0))return; /* Oráculo 2: Missile Envy ya está en una mano (robada y vuelta a jugar vía Grain Sales): no se duplica en el descarte */
   if(a.how==='ev'){disposeCard(g,id,s,'ev');if(CARDS[id].rm&&!CARDS[id].perm){}}
   else if(a.how==='nev'){discardCard(g,id);}
   else disposeCard(g,id,s,'ops');

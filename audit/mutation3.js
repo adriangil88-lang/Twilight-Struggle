@@ -13,6 +13,10 @@ const M=[
 ['Glasnost: DEFCON −1','events.js',"improve(g,1);if(g.fl.reformer)","degrade(g,1);if(g.fl.reformer)"],
 ['Pershing II: sin PV','events.js',"vpGain(g,'USSR',1,'Pershing II');",""],
 ['Marshall Plan: 6 países','events.js',"mode:'add',n:7,distinct:true","mode:'add',n:6,distinct:true"],
+['Vietnam Revolts: +3','events.js',"addInf(g,'vietnam','USSR',2)","addInf(g,'vietnam','USSR',3)"],
+['Comecon: 5 países','events.js',"mode:'add',n:4,distinct:true,filter:Object.assign({notCtl:'US'},EE)","mode:'add',n:5,distinct:true,filter:Object.assign({notCtl:'US'},EE)"],
+['Colonial Rear Guards: 5','events.js',"mode:'add',n:4,distinct:true,filter:{or:[{reg:['AF']}","mode:'add',n:5,distinct:true,filter:{or:[{reg:['AF']}"],
+['Kitchen Debates: 3 PV','events.js',"vpGain(g,'US',2,'Kitchen Debates')","vpGain(g,'US',3,'Kitchen Debates')"],
 ['NATO sin requisito','events.js',"EVCAN[21]=g=>!!(g.fl.marshall||g.fl.warsaw);","EVCAN[21]=g=>true;"],
 ];
 let miss=0;
@@ -21,7 +25,7 @@ for(const [name,file,from,to] of M){
   const p=`${tmp}/js/${file}`;const s=fs.readFileSync(p,'utf8');
   if(!s.includes(from)){console.log('??  no encontrado:',name);miss++;continue;}
   fs.writeFileSync(p,s.replace(from,to));
-  let out='';try{out=cp.execSync(`node ${tmp}/audit/oracle3.js 2>&1`,{timeout:170000}).toString();}catch(e){out=(e.stdout||'')+'';}
+  let out='';try{out=cp.execSync(`node ${tmp}/audit/${process.env.ORC||'oracle3'}.js ${process.env.ORC==='oracle4'?'60 1':''} 2>&1`,{timeout:170000}).toString();}catch(e){out=(e.stdout||'')+'';}
   const m=(out.match(/FALLO [^\n]*/g)||[]);const ok=m.length>0;if(!ok)miss++;
   console.log((ok?'DETECTADO  ':'¡NO SALTA! ')+name+(ok?'  → '+m[0].slice(6,90):''));
 }

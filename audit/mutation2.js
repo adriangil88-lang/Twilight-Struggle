@@ -17,6 +17,9 @@ const M=[
 ['Chernobyl no bloquea influencia','engine.js',"if(s==='USSR'&&g.tf.chernobyl&&c.reg===g.tf.chernobyl)return false;","/*mut*/",'300 61 rand'],
 ['OTAN no protege de realineamientos','engine.js',"if(s==='USSR'&&protectedByUS(g,id))return false;\n  return true;\n}\nfunction infOK","return true;\n}\nfunction infOK",'300 62 rand'],
 ['Reformer permite golpes en Europa','engine.js',"if(s==='USSR'&&g.fl.reformer&&c.reg==='EU')return false;","/*mut*/",'300 63 rand'],
+['SALT no resta al golpe','engine.js',"if(g.tf.salt)mod-=1;","/*mut*/",'600 71 rand'],
+['LADS afecta a todo el mundo','engine.js',"if(c.reg==='CA'||c.reg==='SA')mod+=(lc===s?1:-1);","mod+=(lc===s?1:-1);",'600 72 rand'],
+['Iran-Contra también al realinear la URSS','engine.js',"if(o==='US'&&g.tf.irancontra)mb--;","if(o==='US'&&g.tf.irancontra)mb--;if(s==='USSR'&&g.tf.irancontra)ma--;",'600 73 rand'],
 ];
 let miss=0;
 for(const [name,file,from,to,args] of M){

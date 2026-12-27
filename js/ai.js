@@ -239,9 +239,11 @@ function polPick(g,X,items,level,tr,sample){
 }
 
 /* ---------- política micro (decisiones dentro de una acción) ---------- */
+/* La IA no elige un golpe suicida (Crisis de los Misiles) salvo que no tenga otra opción; el motor sí lo permite al humano (FAQ v5 #40). */
+function LG(g){const L=TS.legal(g),p=g.pend;if(p&&p.k==='opsmode'&&g.tf.cmc===p.p){const f=L.filter(a=>a.m!=='coup');if(f.length)return f;}return L;}
 function microChoose(g,level,noise,tr,sample){
   const p=g.pend,X=p.p;
-  const L0=TS.legal(g);
+  const L0=LG(g);
   if(L0.length===1)return L0[0];
   const rr=noise||0;
   if(rr>0&&g.defcon>3&&rnd()<rr)return L0[Math.floor(rnd()*L0.length)];
@@ -316,7 +318,7 @@ function finishSim(c,level,noise){
 }
 
 /* ---------- decisiones de nivel superior ---------- */
-function optionList(g,X){return TS.legal(g);}
+function optionList(g,X){return LG(g);}
 function evalOption(g,X,ans,level,noise){
   const c=cloneLite(g);
   TS.act(c,ans,true);
@@ -353,7 +355,7 @@ AI.LEVELS=LEVELS;
 
 function chooseTop(g,level){
   const p=g.pend,X=p.p,cfg=LEVELS[level]||LEVELS.medium;
-  let L0=TS.legal(g);
+  let L0=LG(g);
   if(L0.length===1)return L0[0];
   if(cfg.rand&&g.defcon>3&&rnd()<cfg.rand){
     // jugada aleatoria pero sensata: evita golpes en DEFCON 2 etc. (la validez la garantiza el motor)
@@ -400,7 +402,7 @@ function chooseTop(g,level){
   return softmaxPick(items,vals,cfg.T);
 }
 function chooseOpp(d,X){ // mejor respuesta voraz del rival en el estado d (determinizado)
-  const O=d.pend.p;const L0=TS.legal(d);
+  const O=d.pend.p;const L0=LG(d);
   let items=L0;
   if(items.length>8){
     items=topK(L0,8,a=>{const c=CARDS[a.c];if(!c)return 0;let s=0.3+0.05*c.ops;if(a.m==='e')s+=c.side===O?0.3:0;if(c.scoring)s+=0.2;return s+rnd()*0.05;});
